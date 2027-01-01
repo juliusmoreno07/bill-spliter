@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill Splitter</title>
+<meta name="claude:search" content="A simple bill splitter. Type the total bill and the number of people to see how much each person pays. Bright and beginner friendly.">
+<style>
+  body { font-family: sans-serif; text-align: center; background: #b3e5fc; color: #333; padding: 32px 16px; }
+  label { display: block; font-size: 20px; margin: 20px 0 8px; }
+  input { font-size: 24px; padding: 12px; width: 100%; max-width: 280px; box-sizing: border-box; border: 2px solid #555; border-radius: 12px; background: #fff; color: #333; }
+  button { font-size: 24px; padding: 16px 32px; margin-top: 24px; border: 0; border-radius: 16px; background: #ffca28; color: #333; cursor: pointer; }
+  #answer { font-size: 28px; font-weight: bold; margin-top: 28px; }
+</style>
+</head>
+<body>
+  <h1>🍜 Bill Splitter</h1>
+
+  <label for="total">Total bill</label>
+  <input id="total" type="number" min="0" inputmode="decimal">
+
+  <label for="people">Number of people</label>
+  <input id="people" type="number" min="1" step="1" inputmode="numeric">
+
+  <div><button id="split">Split it!</button></div>
+  <div id="answer"></div>
+
+  <script>
+    const total = document.getElementById("total");
+    const people = document.getElementById("people");
+    const answer = document.getElementById("answer");
+
+    // When someone taps the button, do the sum
+    document.getElementById("split").onclick = function () {
+      const money = Number(total.value);
+      const friends = Number(people.value);
+
+      if (money <= 0) {
+        answer.textContent = "Please type the total bill.";
+      } else if (friends < 1 || !Number.isInteger(friends)) {
+        answer.textContent = "Please type a whole number of people.";
+      } else {
+        const each = Math.ceil(money / friends * 100) / 100;  // round up so the bill is covered
+        answer.textContent = "Each person pays " + each;
+      }
+    };
+
+    // Keep what was typed if the app gets updated
+    window.claude?.hot?.snapshot(() => ({ total: total.value, people: people.value }));
+    function restore(saved) { total.value = saved.total || ""; people.value = saved.people || ""; }
+    if (window.claude?.hot?.ready) window.claude.hot.ready(restore);
+    else restore(window.claude?.hot?.data ?? {});
+  </script>
+</body>
+</html>
